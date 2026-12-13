@@ -122,3 +122,18 @@ func UnmarshalManifestBytesToMap(manifestBytes []models.ManifestByte) (map[model
 	return mp, nil
 
 }
+
+func UnmarshalManifestDetailedSlc(manifestBytes []models.ManifestByte) ([]models.ManifestDetailed, error) {
+	var res []models.ManifestDetailed
+
+	for _, mb := range manifestBytes {
+		maniDetailed, err := mb.UnmarshalManifestDetailed()
+		if err != nil {
+			return res, err
+		}
+		res = append(res, maniDetailed)
+	}
+
+	return res, nil
+
+}
