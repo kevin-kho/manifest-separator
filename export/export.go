@@ -31,17 +31,34 @@ func CreateKindDir(kinds map[string]bool) error {
 	return nil
 }
 
-func WriteManifestToFile(m models.Manifest, mb models.ManifestByte) error {
+func WriteManifestToFile(md models.ManifestDetailed) error {
 
-	m, err := mb.UnmarshalManifest()
-	if err != nil {
-		return err
-	}
+	m := md.Manifest
+	mb := md.ManifestByte
 
 	filePath := fmt.Sprintf("out/%v/%v", m.Kind, m.GetFileName())
 
 	fmt.Printf("Writing file: %v\n", filePath)
-	err = os.WriteFile(filePath, mb, 0644)
+	err := os.WriteFile(filePath, mb, 0644)
+	if err != nil {
+		return err
+	}
+	return nil
+
+}
+
+func WriteManifestAggregatedToFile(kind string, md []models.ManifestDetailed) error {
+
+	var curr []byte
+	for _, m := range md {
+		curr = append(curr, m.ManifestByte...)
+		curr = append(curr, []byte("---\n")...)
+	}
+
+	filePath := fmt.Sprintf("out/%v/%v", kind, kind+".yaml")
+	fmt.Printf("Writing file: %v\n", filePath)
+
+	err := os.WriteFile(filePath, curr, 0644)
 	if err != nil {
 		return err
 	}
@@ -76,12 +93,24 @@ func HandleWrite(kinds map[string]bool, md []models.ManifestDetailed, config mod
 		return err
 	}
 
-	// Write Manifests
+	mp := make(map[string][]models.ManifestDetailed) // key: Kind
 	for _, m := range md {
-		err := WriteManifestToFile(m.Manifest, m.ManifestByte)
-		if err != nil {
-			return err
+		mp[m.Kind] = append(mp[m.Kind], m)
+	}
+
+	switch config.Aggregate {
+	case true:
+		for kind, arr := range mp {
+			err = WriteManifestAggregatedToFile(kind, arr)
 		}
+	case false:
+		// Write Manifests
+		for _, m := range md {
+			err = WriteManifestToFile(m)
+		}
+	}
+	if err != nil {
+		return err
 	}
 
 	// Write kubectl command files
