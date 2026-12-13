@@ -14,6 +14,7 @@ type Config struct {
 	Data             []byte
 	Mode             Mode
 	GenerateCmdFiles bool
+	Aggregate        bool
 }
 
 func (c *Config) CombineFiles() error {

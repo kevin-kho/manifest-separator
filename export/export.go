@@ -31,17 +31,34 @@ func CreateKindDir(kinds map[string]bool) error {
 	return nil
 }
 
-func WriteManifestToFile(m models.Manifest, mb models.ManifestByte) error {
+func WriteManifestToFile(md models.ManifestDetailed) error {
 
-	m, err := mb.UnmarshalManifest()
-	if err != nil {
-		return err
-	}
+	m := md.Manifest
+	mb := md.ManifestByte
 
 	filePath := fmt.Sprintf("out/%v/%v", m.Kind, m.GetFileName())
 
 	fmt.Printf("Writing file: %v\n", filePath)
-	err = os.WriteFile(filePath, mb, 0644)
+	err := os.WriteFile(filePath, mb, 0644)
+	if err != nil {
+		return err
+	}
+	return nil
+
+}
+
+func WriteManifestAggregatedToFile(kind string, md []models.ManifestDetailed) error {
+
+	var curr []byte
+	for _, m := range md {
+		curr = append(curr, m.ManifestByte...)
+		curr = append(curr, []byte("---\n")...)
+	}
+
+	filePath := fmt.Sprintf("out/%v/%v", kind, kind+".yaml")
+	fmt.Printf("Writing file: %v\n", filePath)
+
+	err := os.WriteFile(filePath, curr, 0644)
 	if err != nil {
 		return err
 	}
@@ -70,18 +87,30 @@ func WriteCmdFile(cmds []string, cmdType models.Cmd) error {
 	return nil
 }
 
-func HandleWrite(kinds map[string]bool, mp map[models.Manifest]models.ManifestByte, config models.Config) error {
+func HandleWrite(kinds map[string]bool, md []models.ManifestDetailed, config models.Config) error {
 	err := CreateKindDir(kinds)
 	if err != nil {
 		return err
 	}
 
-	// Write Manifests
-	for m, mb := range mp {
-		err := WriteManifestToFile(m, mb)
-		if err != nil {
-			return err
+	mp := make(map[string][]models.ManifestDetailed) // key: Kind
+	for _, m := range md {
+		mp[m.Kind] = append(mp[m.Kind], m)
+	}
+
+	switch config.Aggregate {
+	case true:
+		for kind, arr := range mp {
+			err = WriteManifestAggregatedToFile(kind, arr)
 		}
+	case false:
+		// Write Manifests
+		for _, m := range md {
+			err = WriteManifestToFile(m)
+		}
+	}
+	if err != nil {
+		return err
 	}
 
 	// Write kubectl command files
@@ -93,7 +122,7 @@ func HandleWrite(kinds map[string]bool, mp map[models.Manifest]models.ManifestBy
 	var getCmds []string
 	var applyCmds []string
 
-	for m := range mp {
+	for _, m := range md {
 		diffCmd, err := m.GetCmd(models.CmdDiff)
 		if err != nil {
 			return err
