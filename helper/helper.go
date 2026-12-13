@@ -81,7 +81,7 @@ func SeparateAppSet(data []byte) ([]models.ManifestByte, error) {
 
 // TODO: Refactor to GroupVersionKind
 // Kind is not distinct enough
-func GetKinds(manifests []models.Manifest) map[string]bool {
+func GetKinds(manifests []models.ManifestDetailed) map[string]bool {
 	fmt.Println("Getting set of Kinds")
 	res := make(map[string]bool)
 	for _, mani := range manifests {
@@ -104,22 +104,6 @@ func ContainsDupes(manifests []models.Manifest) bool {
 	}
 
 	return false
-
-}
-
-// TODO: Instead of a map[models.Manifest]models.ManifestByte
-// Maybe it should be []CombinedStruct
-func UnmarshalManifestBytesToMap(manifestBytes []models.ManifestByte) (map[models.Manifest]models.ManifestByte, error) {
-
-	mp := make(map[models.Manifest]models.ManifestByte)
-	for _, mb := range manifestBytes {
-		mani, err := mb.UnmarshalManifest()
-		if err != nil {
-			return mp, err
-		}
-		mp[mani] = mb
-	}
-	return mp, nil
 
 }
 

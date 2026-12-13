@@ -70,15 +70,15 @@ func WriteCmdFile(cmds []string, cmdType models.Cmd) error {
 	return nil
 }
 
-func HandleWrite(kinds map[string]bool, mp map[models.Manifest]models.ManifestByte, config models.Config) error {
+func HandleWrite(kinds map[string]bool, md []models.ManifestDetailed, config models.Config) error {
 	err := CreateKindDir(kinds)
 	if err != nil {
 		return err
 	}
 
 	// Write Manifests
-	for m, mb := range mp {
-		err := WriteManifestToFile(m, mb)
+	for _, m := range md {
+		err := WriteManifestToFile(m.Manifest, m.ManifestByte)
 		if err != nil {
 			return err
 		}
@@ -93,7 +93,7 @@ func HandleWrite(kinds map[string]bool, mp map[models.Manifest]models.ManifestBy
 	var getCmds []string
 	var applyCmds []string
 
-	for m := range mp {
+	for _, m := range md {
 		diffCmd, err := m.GetCmd(models.CmdDiff)
 		if err != nil {
 			return err
