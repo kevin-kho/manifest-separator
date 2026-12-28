@@ -70,3 +70,19 @@ func (mb ManifestByte) UnmarshalManifest() (Manifest, error) {
 	}
 	return m, nil
 }
+
+func (mb ManifestByte) UnmarshalManifestDetailed() (ManifestDetailed, error) {
+
+	mani, err := mb.UnmarshalManifest()
+	if err != nil {
+		return ManifestDetailed{}, err
+	}
+
+	return ManifestDetailed{Manifest: mani, ManifestByte: mb}, nil
+
+}
+
+type ManifestDetailed struct {
+	Manifest
+	ManifestByte
+}

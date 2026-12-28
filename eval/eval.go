@@ -5,8 +5,6 @@ import (
 	"manifest-seperator/export"
 	"manifest-seperator/helper"
 	"manifest-seperator/models"
-	"maps"
-	"slices"
 )
 
 func EvaluateConfig(config models.Config) error {
@@ -40,19 +38,23 @@ func HandleDashes(config models.Config) error {
 
 	// Check
 	// manifests, err := helper.UnmarshalManifestBytes(manifestBytes)
-	mp, err := helper.UnmarshalManifestBytesToMap(manifestBytes)
+	md, err := helper.UnmarshalManifestDetailedSlc(manifestBytes)
 	if err != nil {
 		return err
 	}
-	manifests := slices.Collect(maps.Keys(mp))
+
+	var manifests []models.Manifest
+	for _, m := range md {
+		manifests = append(manifests, m.Manifest)
+	}
 	if helper.ContainsDupes(manifests) {
 		return fmt.Errorf("Duplicate Manifest found")
 	}
 
-	kinds := helper.GetKinds(manifests)
+	kinds := helper.GetKinds(md)
 
 	// Write
-	err = export.HandleWrite(kinds, mp, config)
+	err = export.HandleWrite(kinds, md, config)
 	if err != nil {
 		return err
 	}
@@ -84,19 +86,22 @@ func HandleList(config models.Config) error {
 	}
 
 	// Check
-	mp, err := helper.UnmarshalManifestBytesToMap(manifestBytes)
+	md, err := helper.UnmarshalManifestDetailedSlc(manifestBytes)
 	if err != nil {
 		return err
 	}
-	manifests := slices.Collect(maps.Keys(mp))
+	var manifests []models.Manifest
+	for _, m := range md {
+		manifests = append(manifests, m.Manifest)
+	}
 	if helper.ContainsDupes(manifests) {
 		return fmt.Errorf("Duplicate Manifest found")
 	}
 
-	kinds := helper.GetKinds(manifests)
+	kinds := helper.GetKinds(md)
 
 	// Write
-	err = export.HandleWrite(kinds, mp, config)
+	err = export.HandleWrite(kinds, md, config)
 	if err != nil {
 		return err
 	}
@@ -121,19 +126,22 @@ func HandleAppSet(config models.Config) error {
 	}
 
 	// Check
-	mp, err := helper.UnmarshalManifestBytesToMap(manifestBytes)
+	md, err := helper.UnmarshalManifestDetailedSlc(manifestBytes)
 	if err != nil {
 		return err
 	}
-	manifests := slices.Collect(maps.Keys(mp))
+	var manifests []models.Manifest
+	for _, m := range md {
+		manifests = append(manifests, m.Manifest)
+	}
 	if helper.ContainsDupes(manifests) {
 		return fmt.Errorf("Duplicate Manifest found")
 	}
 
-	kinds := helper.GetKinds(manifests)
+	kinds := helper.GetKinds(md)
 
 	// Write
-	err = export.HandleWrite(kinds, mp, config)
+	err = export.HandleWrite(kinds, md, config)
 	if err != nil {
 		return err
 	}

@@ -15,6 +15,7 @@ func main() {
 	modeFlag := pflag.StringP("mode", "m", "dash", "specify the method used to parse manifests. Possible values: dash, list, appset")
 	fileFlag := pflag.StringP("file", "f", "", "path to manifest file or directory. All .yaml/.yml files in directory must be of the same type (dash, list, appset)")
 	cmdFilesFlag := pflag.Bool("cmd-files", false, "generate kubectl apply, diff, get command files")
+	aggregateFlag := pflag.Bool("aggregate", false, "aggregates manifest to Kind instead of individual files")
 	pflag.Parse()
 
 	var err error
@@ -26,6 +27,7 @@ func main() {
 	}
 
 	config.GenerateCmdFiles = *cmdFilesFlag
+	config.Aggregate = *aggregateFlag
 
 	err = config.HandleFileFlag(fileFlag)
 	if err != nil {

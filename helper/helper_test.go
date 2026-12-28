@@ -78,16 +78,18 @@ var appSetData []byte = []byte(`- apiVersion: argoproj.io/v1alpha1
       syncOptions:
       - ServerSideApply=true`)
 
-var mb []models.Manifest = []models.Manifest{
+var md []models.ManifestDetailed = []models.ManifestDetailed{
 	{
-		ApiVersion: "",
-		Kind:       "ServiceAccount",
-		Metadata:   models.Metadata{},
+		ApiVersion:   "",
+		Kind:         "ServiceAccount",
+		Metadata:     models.Metadata{},
+		ManifestByte: []byte{},
 	},
 	{
-		ApiVersion: "",
-		Kind:       "Role",
-		Metadata:   models.Metadata{},
+		ApiVersion:   "",
+		Kind:         "Role",
+		Metadata:     models.Metadata{},
+		ManifestByte: []byte{},
 	},
 }
 
@@ -132,7 +134,7 @@ var uniqueManifests []models.Manifest = []models.Manifest{
 func TestGetKinds(t *testing.T) {
 	assert := assert.New(t)
 
-	mp := GetKinds(mb)
+	mp := GetKinds(md)
 	assert.Len(mp, 2)
 	assert.True(mp["Role"])
 	assert.True(mp["ServiceAccount"])
