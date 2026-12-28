@@ -118,47 +118,25 @@ func HandleWrite(kinds map[string]bool, md []models.ManifestDetailed, config mod
 		return nil
 	}
 
-	var diffCmds []string
-	var getCmds []string
-	var applyCmds []string
-
-	for _, m := range md {
-		diffCmd, err := m.GetCmd(models.CmdDiff)
-		if err != nil {
-			return err
-		}
-
-		diffCmds = append(diffCmds, diffCmd)
-
-		getCmd, err := m.GetCmd(models.CmdGet)
-		if err != nil {
-			return err
-		}
-
-		getCmds = append(getCmds, getCmd)
-
-		applyCmd, err := m.GetCmd(models.CmdApply)
-		if err != nil {
-			return err
-		}
-
-		applyCmds = append(applyCmds, applyCmd)
-	}
-
-	slices.Sort(diffCmds)
-	err = WriteCmdFile(diffCmds, models.CmdDiff)
+	cmds, err := models.GetCommands(md, config.Aggregate)
 	if err != nil {
 		return err
 	}
 
-	slices.Sort(getCmds)
-	err = WriteCmdFile(getCmds, models.CmdGet)
+	slices.Sort(cmds.Diff)
+	err = WriteCmdFile(cmds.Diff, models.CmdDiff)
 	if err != nil {
 		return err
 	}
 
-	slices.Sort(applyCmds)
-	err = WriteCmdFile(applyCmds, models.CmdApply)
+	slices.Sort(cmds.Get)
+	err = WriteCmdFile(cmds.Get, models.CmdGet)
+	if err != nil {
+		return err
+	}
+
+	slices.Sort(cmds.Apply)
+	err = WriteCmdFile(cmds.Apply, models.CmdApply)
 	if err != nil {
 		return err
 	}
